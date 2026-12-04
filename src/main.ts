@@ -106,7 +106,7 @@ function renderSequence(entry: Sequence, day: string | "before" | null) {
         <div><dt>CRC64</dt><dd><code>${entry.crc64}</code></dd></div>
       </dl>
       <div class="seq-tools">
-        <button type="button" id="copy-seq">Copy sequence</button>
+        <button type="button" id="copy-fasta">Copy FASTA</button>
         <button type="button" id="fasta">Download FASTA</button>
       </div>
       <pre class="seq">${sequenceHtml(entry.sequence)}</pre>`,
@@ -115,16 +115,16 @@ function renderSequence(entry: Sequence, day: string | "before" | null) {
     panel("InterPro matches", `<div id="matches"></div>`, legendHtml()) +
     `<section class="panel" id="neighbourhood"></section>`;
 
-  document.getElementById("copy-seq")!.onclick = async (e) => {
+  const fasta = `>${entry.upi}\n${entry.sequence.match(/.{1,60}/g)!.join("\n")}\n`;
+  document.getElementById("copy-fasta")!.onclick = async (e) => {
     const button = e.target as HTMLButtonElement;
-    await navigator.clipboard.writeText(entry.sequence);
+    await navigator.clipboard.writeText(fasta);
     button.textContent = "Copied";
-    setTimeout(() => (button.textContent = "Copy sequence"), 1500);
+    setTimeout(() => (button.textContent = "Copy FASTA"), 1500);
   };
   document.getElementById("fasta")!.onclick = () => {
-    const body = `>${entry.upi}\n${entry.sequence.match(/.{1,60}/g)!.join("\n")}\n`;
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([body], { type: "text/plain" }));
+    a.href = URL.createObjectURL(new Blob([fasta], { type: "text/plain" }));
     a.download = `${entry.upi}.fasta`;
     a.click();
     URL.revokeObjectURL(a.href);
